@@ -1,0 +1,9 @@
+# misc
+*.env
+
+# executables
+*.exe
+cmd
+!cmd/
+server
+main
