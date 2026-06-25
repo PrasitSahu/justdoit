@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	root "github.com/PrasitSahu/todo"
+	root "github.com/PrasitSahu/justdoit"
 	"github.com/go-chi/chi/v5"
 	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 	_ "github.com/joho/godotenv/autoload"
@@ -19,10 +19,11 @@ import (
 
 func main() {
     // loading env
-    err := loadEnv()
+    loadConfigDefers, err := root.LoadConfig()
     if err != nil {
         log.Fatal(err)
     }
+    defer loadConfigDefers()
 
     rootRouter := chi.NewRouter()
     server := &http.Server {
