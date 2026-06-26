@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -12,8 +11,7 @@ import (
 	"time"
 
 	root "github.com/PrasitSahu/justdoit"
-	"github.com/go-chi/chi/v5"
-	chiMiddleware "github.com/go-chi/chi/v5/middleware"
+	"github.com/PrasitSahu/justdoit/internal/api"
 	_ "github.com/joho/godotenv/autoload"
 )
 
@@ -25,17 +23,11 @@ func main() {
     }
     defer loadConfigDefers()
 
-    rootRouter := chi.NewRouter()
+    r := api.UseRoute()
     server := &http.Server {
         Addr: "0.0.0.0:" + strconv.Itoa(int(root.AppConfig.Env.PORT)),
-        Handler: rootRouter,
+        Handler: r,
     }
-    
-    rootRouter.Use(chiMiddleware.Logger)
-
-    rootRouter.HandleFunc("/", func(res http.ResponseWriter, req *http.Request) {
-        fmt.Fprint(res, "Hello world!")
-    })
 
     go func(){
         if server.ListenAndServe() != nil {

@@ -13,8 +13,10 @@ import (
 )
 
 type EnvConfig struct {
-	PORT  uint16
-	DBDSN string
+	PORT           uint16
+	DBDSN          string
+	JWTSecret      string
+	GoogleClientID string
 }
 
 type Config struct {
@@ -41,27 +43,39 @@ func LoadConfig() (defers func(), err error) {
     if dbDSN == "" {
         return nil, envFailedMsg("DB_DSN")
     }
-    
-    AppConfig = Config {
-        Env: EnvConfig{
-            PORT: uint16(port),
-            DBDSN: dbDSN,
-        },
+
+    jwtSecret := os.Getenv("JWT_SECRET")
+    if jwtSecret == "" {
+        return nil, envFailedMsg("JWT_SECRET")
+    }
+
+    googleClientID := os.Getenv("GOOGLE_CLIENT_ID")
+    if googleClientID == "" {
+        return nil, envFailedMsg("GOOGLE_CLIENT_ID")
     }
     
     // connect database
     ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-    pool, err := db.Connect(ctx, AppConfig.Env.DBDSN)
+    pool, err := db.Connect(ctx, dbDSN)
     if err != nil {
         log.Fatal(err)
     }
     cancel()
     log.Println("database connected!")
 
-    db := db.New(AppConfig.DBPool)
-    AppConfig.DB = db
+    db := db.New(pool)
 
-    AppConfig.DBPool = pool
+    AppConfig = Config {
+        Env: EnvConfig{
+            PORT:           uint16(port),
+            DBDSN:          dbDSN,
+            JWTSecret:      jwtSecret,
+            GoogleClientID: googleClientID,
+        },
+        DB: db,
+        DBPool: pool,
+    }
+    
 
     defers = func() {
         pool.Close()
