@@ -47,6 +47,17 @@ func CreateTagHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if len([]rune(req.Label)) > 30 {
+		common.WriteError(w, http.StatusBadRequest, "Label must not exceed 30 characters")
+		return
+	}
+
+	tags, err := root.AppConfig.DB.ListTags(r.Context(), common.UUIDToPg(userID))
+	if err == nil && len(tags) >= 50 {
+		common.WriteError(w, http.StatusBadRequest, "Maximum limit of 50 tags reached")
+		return
+	}
+
 	tagID := uuid.New()
 	params := db.CreateTagParams{
 		ID:     common.UUIDToPg(tagID),
@@ -164,6 +175,11 @@ func UpdateTagHandler(w http.ResponseWriter, r *http.Request) {
 
 	if req.Label == "" {
 		common.WriteError(w, http.StatusBadRequest, "Label is required")
+		return
+	}
+
+	if len([]rune(req.Label)) > 30 {
+		common.WriteError(w, http.StatusBadRequest, "Label must not exceed 30 characters")
 		return
 	}
 

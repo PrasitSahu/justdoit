@@ -109,6 +109,17 @@ func CreateTodoHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if len([]rune(req.Text)) > 255 {
+		common.WriteError(w, http.StatusBadRequest, "Text must not exceed 255 characters")
+		return
+	}
+
+	todos, err := root.AppConfig.DB.ListTodos(r.Context(), common.UUIDToPg(userID))
+	if err == nil && len(todos) >= 200 {
+		common.WriteError(w, http.StatusBadRequest, "Maximum limit of 200 tasks reached")
+		return
+	}
+
 	var pgTagID pgtype.UUID
 	if req.TagID != "" {
 		parsedTagID, err := uuid.Parse(req.TagID)
@@ -226,6 +237,11 @@ func UpdateTodoHandler(w http.ResponseWriter, r *http.Request) {
 
 	if req.Text == "" {
 		common.WriteError(w, http.StatusBadRequest, "Text is required")
+		return
+	}
+
+	if len([]rune(req.Text)) > 255 {
+		common.WriteError(w, http.StatusBadRequest, "Text must not exceed 255 characters")
 		return
 	}
 

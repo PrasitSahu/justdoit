@@ -23,19 +23,19 @@ func SeedWelcomeData(ctx context.Context, userID uuid.UUID) {
 			ID:     common.UUIDToPg(workTagID),
 			UserID: common.UUIDToPg(userID),
 			Label:  "Work",
-			Color:  1, // Blue
+			Color:  0x3b82f6, // Blue
 		},
 		{
 			ID:     common.UUIDToPg(personalTagID),
 			UserID: common.UUIDToPg(userID),
 			Label:  "Personal",
-			Color:  2, // Green
+			Color:  0xeab308, // Yellow
 		},
 		{
 			ID:     common.UUIDToPg(urgentTagID),
 			UserID: common.UUIDToPg(userID),
 			Label:  "Urgent",
-			Color:  3, // Red
+			Color:  0xef4444, // Red
 		},
 	}
 
