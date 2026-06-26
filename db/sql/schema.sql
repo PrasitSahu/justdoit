@@ -10,6 +10,17 @@ CREATE TABLE users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE user_authentications (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL,
+    provider VARCHAR NOT NULL,
+    provider_user_id VARCHAR NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT fk_user_authentications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT uq_user_authentications_provider_id UNIQUE (provider, provider_user_id),
+    CONSTRAINT uq_user_authentications_user_provider UNIQUE (user_id, provider)
+);
+
 CREATE TABLE tags (
     id UUID PRIMARY KEY,
     user_id UUID NOT NULL,

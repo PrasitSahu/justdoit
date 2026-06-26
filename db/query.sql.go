@@ -11,13 +11,584 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const getUserByID = `-- name: GetUserByID :one
+const createAuditTrail = `-- name: CreateAuditTrail :one
+INSERT INTO audit_trails (id, user_id, action, "from", "to")
+VALUES ($1, $2, $3, $4, $5)
+RETURNING id, user_id, action, "from", "to", created_at
+`
+
+type CreateAuditTrailParams struct {
+	ID     pgtype.UUID
+	UserID pgtype.UUID
+	Action string
+	From   []byte
+	To     []byte
+}
+
+func (q *Queries) CreateAuditTrail(ctx context.Context, arg CreateAuditTrailParams) (AuditTrail, error) {
+	row := q.db.QueryRow(ctx, createAuditTrail,
+		arg.ID,
+		arg.UserID,
+		arg.Action,
+		arg.From,
+		arg.To,
+	)
+	var i AuditTrail
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Action,
+		&i.From,
+		&i.To,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const createRefreshToken = `-- name: CreateRefreshToken :one
+INSERT INTO refresh_tokens (id, user_id, token_hash, parent_id, replaced_by, expires_at)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id, user_id, token_hash, parent_id, replaced_by, is_revoked, created_at, expires_at
+`
+
+type CreateRefreshTokenParams struct {
+	ID         pgtype.UUID
+	UserID     pgtype.UUID
+	TokenHash  string
+	ParentID   pgtype.UUID
+	ReplacedBy pgtype.UUID
+	ExpiresAt  pgtype.Timestamptz
+}
+
+func (q *Queries) CreateRefreshToken(ctx context.Context, arg CreateRefreshTokenParams) (RefreshToken, error) {
+	row := q.db.QueryRow(ctx, createRefreshToken,
+		arg.ID,
+		arg.UserID,
+		arg.TokenHash,
+		arg.ParentID,
+		arg.ReplacedBy,
+		arg.ExpiresAt,
+	)
+	var i RefreshToken
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TokenHash,
+		&i.ParentID,
+		&i.ReplacedBy,
+		&i.IsRevoked,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+	)
+	return i, err
+}
+
+const createTag = `-- name: CreateTag :one
+INSERT INTO tags (id, user_id, label, color)
+VALUES ($1, $2, $3, $4)
+RETURNING id, user_id, label, color, created_at
+`
+
+type CreateTagParams struct {
+	ID     pgtype.UUID
+	UserID pgtype.UUID
+	Label  string
+	Color  int32
+}
+
+func (q *Queries) CreateTag(ctx context.Context, arg CreateTagParams) (Tag, error) {
+	row := q.db.QueryRow(ctx, createTag,
+		arg.ID,
+		arg.UserID,
+		arg.Label,
+		arg.Color,
+	)
+	var i Tag
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Label,
+		&i.Color,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const createTodo = `-- name: CreateTodo :one
+INSERT INTO todo (id, user_id, tag_id, text, due_time, priority)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id, user_id, tag_id, text, due_time, priority, is_completed, created_at
+`
+
+type CreateTodoParams struct {
+	ID       pgtype.UUID
+	UserID   pgtype.UUID
+	TagID    pgtype.UUID
+	Text     string
+	DueTime  pgtype.Timestamptz
+	Priority NullPriorityLevel
+}
+
+func (q *Queries) CreateTodo(ctx context.Context, arg CreateTodoParams) (Todo, error) {
+	row := q.db.QueryRow(ctx, createTodo,
+		arg.ID,
+		arg.UserID,
+		arg.TagID,
+		arg.Text,
+		arg.DueTime,
+		arg.Priority,
+	)
+	var i Todo
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TagID,
+		&i.Text,
+		&i.DueTime,
+		&i.Priority,
+		&i.IsCompleted,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const createUser = `-- name: CreateUser :one
+INSERT INTO users (id, email, password, first_name, last_name, configs)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id, email, password, first_name, last_name, configs, created_at
+`
+
+type CreateUserParams struct {
+	ID        pgtype.UUID
+	Email     string
+	Password  string
+	FirstName pgtype.Text
+	LastName  pgtype.Text
+	Configs   []byte
+}
+
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
+	row := q.db.QueryRow(ctx, createUser,
+		arg.ID,
+		arg.Email,
+		arg.Password,
+		arg.FirstName,
+		arg.LastName,
+		arg.Configs,
+	)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Password,
+		&i.FirstName,
+		&i.LastName,
+		&i.Configs,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const createUserAuth = `-- name: CreateUserAuth :one
+INSERT INTO user_authentications (id, user_id, provider, provider_user_id)
+VALUES ($1, $2, $3, $4)
+RETURNING id, user_id, provider, provider_user_id, created_at
+`
+
+type CreateUserAuthParams struct {
+	ID             pgtype.UUID
+	UserID         pgtype.UUID
+	Provider       string
+	ProviderUserID string
+}
+
+func (q *Queries) CreateUserAuth(ctx context.Context, arg CreateUserAuthParams) (UserAuthentication, error) {
+	row := q.db.QueryRow(ctx, createUserAuth,
+		arg.ID,
+		arg.UserID,
+		arg.Provider,
+		arg.ProviderUserID,
+	)
+	var i UserAuthentication
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Provider,
+		&i.ProviderUserID,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const deleteTag = `-- name: DeleteTag :exec
+DELETE FROM tags
+WHERE id = $1
+`
+
+func (q *Queries) DeleteTag(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteTag, id)
+	return err
+}
+
+const deleteTodo = `-- name: DeleteTodo :exec
+DELETE FROM todo
+WHERE id = $1
+`
+
+func (q *Queries) DeleteTodo(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteTodo, id)
+	return err
+}
+
+const deleteUser = `-- name: DeleteUser :exec
+DELETE FROM users
+WHERE id = $1
+`
+
+func (q *Queries) DeleteUser(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteUser, id)
+	return err
+}
+
+const getRefreshTokenByHash = `-- name: GetRefreshTokenByHash :one
+SELECT id, user_id, token_hash, parent_id, replaced_by, is_revoked, created_at, expires_at FROM refresh_tokens
+WHERE token_hash = $1 LIMIT 1
+`
+
+func (q *Queries) GetRefreshTokenByHash(ctx context.Context, tokenHash string) (RefreshToken, error) {
+	row := q.db.QueryRow(ctx, getRefreshTokenByHash, tokenHash)
+	var i RefreshToken
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TokenHash,
+		&i.ParentID,
+		&i.ReplacedBy,
+		&i.IsRevoked,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+	)
+	return i, err
+}
+
+const getTag = `-- name: GetTag :one
+SELECT id, user_id, label, color, created_at FROM tags
+WHERE id = $1 LIMIT 1
+`
+
+func (q *Queries) GetTag(ctx context.Context, id pgtype.UUID) (Tag, error) {
+	row := q.db.QueryRow(ctx, getTag, id)
+	var i Tag
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Label,
+		&i.Color,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getTodo = `-- name: GetTodo :one
+SELECT id, user_id, tag_id, text, due_time, priority, is_completed, created_at FROM todo
+WHERE id = $1 LIMIT 1
+`
+
+func (q *Queries) GetTodo(ctx context.Context, id pgtype.UUID) (Todo, error) {
+	row := q.db.QueryRow(ctx, getTodo, id)
+	var i Todo
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TagID,
+		&i.Text,
+		&i.DueTime,
+		&i.Priority,
+		&i.IsCompleted,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getUser = `-- name: GetUser :one
 SELECT id, email, password, first_name, last_name, configs, created_at FROM users
 WHERE id = $1 LIMIT 1
 `
 
-func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (User, error) {
-	row := q.db.QueryRow(ctx, getUserByID, id)
+func (q *Queries) GetUser(ctx context.Context, id pgtype.UUID) (User, error) {
+	row := q.db.QueryRow(ctx, getUser, id)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Password,
+		&i.FirstName,
+		&i.LastName,
+		&i.Configs,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getUserByAuth = `-- name: GetUserByAuth :one
+SELECT u.id, u.email, u.password, u.first_name, u.last_name, u.configs, u.created_at FROM users u
+JOIN user_authentications ua ON u.id = ua.user_id
+WHERE ua.provider = $1 AND ua.provider_user_id = $2 LIMIT 1
+`
+
+type GetUserByAuthParams struct {
+	Provider       string
+	ProviderUserID string
+}
+
+func (q *Queries) GetUserByAuth(ctx context.Context, arg GetUserByAuthParams) (User, error) {
+	row := q.db.QueryRow(ctx, getUserByAuth, arg.Provider, arg.ProviderUserID)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Password,
+		&i.FirstName,
+		&i.LastName,
+		&i.Configs,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getUserByEmail = `-- name: GetUserByEmail :one
+SELECT id, email, password, first_name, last_name, configs, created_at FROM users
+WHERE email = $1 LIMIT 1
+`
+
+func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
+	row := q.db.QueryRow(ctx, getUserByEmail, email)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Password,
+		&i.FirstName,
+		&i.LastName,
+		&i.Configs,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const listAuditTrails = `-- name: ListAuditTrails :many
+SELECT id, user_id, action, "from", "to", created_at FROM audit_trails
+WHERE user_id = $1
+ORDER BY created_at DESC
+`
+
+func (q *Queries) ListAuditTrails(ctx context.Context, userID pgtype.UUID) ([]AuditTrail, error) {
+	rows, err := q.db.Query(ctx, listAuditTrails, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AuditTrail
+	for rows.Next() {
+		var i AuditTrail
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Action,
+			&i.From,
+			&i.To,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listTags = `-- name: ListTags :many
+SELECT id, user_id, label, color, created_at FROM tags
+WHERE user_id = $1
+ORDER BY label ASC
+`
+
+func (q *Queries) ListTags(ctx context.Context, userID pgtype.UUID) ([]Tag, error) {
+	rows, err := q.db.Query(ctx, listTags, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Tag
+	for rows.Next() {
+		var i Tag
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Label,
+			&i.Color,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listTodos = `-- name: ListTodos :many
+SELECT id, user_id, tag_id, text, due_time, priority, is_completed, created_at FROM todo
+WHERE user_id = $1
+ORDER BY created_at DESC
+`
+
+func (q *Queries) ListTodos(ctx context.Context, userID pgtype.UUID) ([]Todo, error) {
+	rows, err := q.db.Query(ctx, listTodos, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Todo
+	for rows.Next() {
+		var i Todo
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.TagID,
+			&i.Text,
+			&i.DueTime,
+			&i.Priority,
+			&i.IsCompleted,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const revokeRefreshToken = `-- name: RevokeRefreshToken :exec
+UPDATE refresh_tokens
+SET is_revoked = true
+WHERE id = $1
+`
+
+func (q *Queries) RevokeRefreshToken(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, revokeRefreshToken, id)
+	return err
+}
+
+const updateRefreshTokenReplacement = `-- name: UpdateRefreshTokenReplacement :exec
+UPDATE refresh_tokens
+SET replaced_by = $2, is_revoked = true
+WHERE id = $1
+`
+
+type UpdateRefreshTokenReplacementParams struct {
+	ID         pgtype.UUID
+	ReplacedBy pgtype.UUID
+}
+
+func (q *Queries) UpdateRefreshTokenReplacement(ctx context.Context, arg UpdateRefreshTokenReplacementParams) error {
+	_, err := q.db.Exec(ctx, updateRefreshTokenReplacement, arg.ID, arg.ReplacedBy)
+	return err
+}
+
+const updateTag = `-- name: UpdateTag :one
+UPDATE tags
+SET label = $2, color = $3
+WHERE id = $1
+RETURNING id, user_id, label, color, created_at
+`
+
+type UpdateTagParams struct {
+	ID    pgtype.UUID
+	Label string
+	Color int32
+}
+
+func (q *Queries) UpdateTag(ctx context.Context, arg UpdateTagParams) (Tag, error) {
+	row := q.db.QueryRow(ctx, updateTag, arg.ID, arg.Label, arg.Color)
+	var i Tag
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Label,
+		&i.Color,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const updateTodo = `-- name: UpdateTodo :one
+UPDATE todo
+SET tag_id = $2, text = $3, due_time = $4, priority = $5, is_completed = $6
+WHERE id = $1
+RETURNING id, user_id, tag_id, text, due_time, priority, is_completed, created_at
+`
+
+type UpdateTodoParams struct {
+	ID          pgtype.UUID
+	TagID       pgtype.UUID
+	Text        string
+	DueTime     pgtype.Timestamptz
+	Priority    NullPriorityLevel
+	IsCompleted bool
+}
+
+func (q *Queries) UpdateTodo(ctx context.Context, arg UpdateTodoParams) (Todo, error) {
+	row := q.db.QueryRow(ctx, updateTodo,
+		arg.ID,
+		arg.TagID,
+		arg.Text,
+		arg.DueTime,
+		arg.Priority,
+		arg.IsCompleted,
+	)
+	var i Todo
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TagID,
+		&i.Text,
+		&i.DueTime,
+		&i.Priority,
+		&i.IsCompleted,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const updateUser = `-- name: UpdateUser :one
+UPDATE users
+SET first_name = $2, last_name = $3, configs = $4
+WHERE id = $1
+RETURNING id, email, password, first_name, last_name, configs, created_at
+`
+
+type UpdateUserParams struct {
+	ID        pgtype.UUID
+	FirstName pgtype.Text
+	LastName  pgtype.Text
+	Configs   []byte
+}
+
+func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUser,
+		arg.ID,
+		arg.FirstName,
+		arg.LastName,
+		arg.Configs,
+	)
 	var i User
 	err := row.Scan(
 		&i.ID,

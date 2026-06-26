@@ -102,3 +102,11 @@ type User struct {
 	Configs   []byte
 	CreatedAt pgtype.Timestamptz
 }
+
+type UserAuthentication struct {
+	ID             pgtype.UUID
+	UserID         pgtype.UUID
+	Provider       string
+	ProviderUserID string
+	CreatedAt      pgtype.Timestamptz
+}
