@@ -29,7 +29,7 @@ var AppConfig Config
 
 
 func envFailedMsg(id string) error {
-    return fmt.Errorf("%s failed to load", id)
+    return fmt.Errorf("env %s failed to load", id)
 }
 
 // Loads required configs
