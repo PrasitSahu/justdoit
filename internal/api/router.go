@@ -36,6 +36,9 @@ func UseRoute() *chi.Mux {
 	})
 
 	r.Handle("/assets/*", assetsFs)
+	r.HandleFunc("/favicon.svg", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./app/dist/favicon.svg")
+	})
 	r.HandleFunc("/*", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./app/dist/index.html")
 	})

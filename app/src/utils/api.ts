@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://172.20.224.1:8080/api";
+const API_BASE_URL = location.origin + "/api";
 
 let accessToken: string | null = null;
 
