@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { Helmet } from "react-helmet-async";
 import {
   ArrowRight,
   CheckCircle2,
@@ -42,22 +43,25 @@ const TESTIMONIALS_COL_1: Testimonial[] = [
     name: "Alex Mercer",
     role: "Senior Front-End Engineer",
     company: "Vercel",
-    content: "The local-first IndexedDB synchronization is absolute magic. Initial loads feel like zero latency, and the Swiss-minimal UI is a breath of fresh air compared to typical bloated task boards.",
+    content:
+      "The local-first IndexedDB synchronization is absolute magic. Initial loads feel like zero latency, and the Swiss-minimal UI is a breath of fresh air compared to typical bloated task boards.",
   },
   {
     id: "t2",
     name: "David Chen",
     role: "Full-Stack Lead",
     company: "Supabase",
-    content: "A Chi-based REST backend combined with pgx pool database handlers ensures task updates complete in double-digit milliseconds. The JWT refresh rotation works beautifully behind the scenes.",
+    content:
+      "A Chi-based REST backend combined with pgx pool database handlers ensures task updates complete in double-digit milliseconds. The JWT refresh rotation works beautifully behind the scenes.",
   },
   {
     id: "t3",
     name: "Marcus Aurelius",
     role: "Engineering Manager",
     company: "Stripe",
-    content: "No trackers, no telemetry, no bloat. Just a blazing fast keyboard-friendly tool that does exactly what it says. JustDoIt is my new default organizer.",
-  }
+    content:
+      "No trackers, no telemetry, no bloat. Just a blazing fast keyboard-friendly tool that does exactly what it says. JustDoIt is my new default organizer.",
+  },
 ];
 
 const TESTIMONIALS_COL_2: Testimonial[] = [
@@ -66,22 +70,25 @@ const TESTIMONIALS_COL_2: Testimonial[] = [
     name: "Sarah Jenkins",
     role: "Product Designer",
     company: "Linear",
-    content: "As someone obsessed with details, the dm-mono font rendering and Outfit headers are spot-on. The dark mode toggle is seamless, and there's no visual clutter whatsoever.",
+    content:
+      "As someone obsessed with details, the dm-mono font rendering and Outfit headers are spot-on. The dark mode toggle is seamless, and there's no visual clutter whatsoever.",
   },
   {
     id: "t5",
     name: "Elena Rostova",
     role: "Tech Writer",
     company: "JetBrains",
-    content: "I love that I can test the entire app in Guest Mode without creating an account. The IndexedDB transactions are bulletproof and persist across my browser restarts.",
+    content:
+      "I love that I can test the entire app in Guest Mode without creating an account. The IndexedDB transactions are bulletproof and persist across my browser restarts.",
   },
   {
     id: "t6",
     name: "Rajesh Kumar",
     role: "DevOps Engineer",
     company: "HashiCorp",
-    content: "Setting up PostgreSQL connection pooling with Docker took 2 minutes. The backend is robust, the REST endpoints are clean, and the CORS headers are properly restricted.",
-  }
+    content:
+      "Setting up PostgreSQL connection pooling with Docker took 2 minutes. The backend is robust, the REST endpoints are clean, and the CORS headers are properly restricted.",
+  },
 ];
 
 const TESTIMONIALS_COL_3: Testimonial[] = [
@@ -90,22 +97,25 @@ const TESTIMONIALS_COL_3: Testimonial[] = [
     name: "Chloe Vance",
     role: "Freelance UI Designer",
     company: "Self-employed",
-    content: "The color swatch picker in the Tags Manager modal is fantastic. I can custom style my categories with transparent alpha-hex badges that map to the dark mode perfectly.",
+    content:
+      "The color swatch picker in the Tags Manager modal is fantastic. I can custom style my categories with transparent alpha-hex badges that map to the dark mode perfectly.",
   },
   {
     id: "t8",
     name: "Simon de Beauvoir",
     role: "Founder",
     company: "TaskFlow",
-    content: "Our team switched to JustDoIt for quick task tracking. Having the local-first option with zero network lag during sprints is a game changer. Exceptional execution.",
+    content:
+      "Our team switched to JustDoIt for quick task tracking. Having the local-first option with zero network lag during sprints is a game changer. Exceptional execution.",
   },
   {
     id: "t9",
     name: "Taro Tanaka",
     role: "QA Architect",
     company: "Sony",
-    content: "Tested the silent JWT access token refresh rotation with short lifespans. The frontend handles token expiration events seamlessly, retrying requests without bothering the user.",
-  }
+    content:
+      "Tested the silent JWT access token refresh rotation with short lifespans. The frontend handles token expiration events seamlessly, retrying requests without bothering the user.",
+  },
 ];
 
 export const Landing: React.FC<LandingProps> = ({
@@ -119,9 +129,18 @@ export const Landing: React.FC<LandingProps> = ({
     return window.document.documentElement.classList.contains("dark");
   });
 
-  const col1 = useMemo(() => [...TESTIMONIALS_COL_1, ...TESTIMONIALS_COL_1], []);
-  const col2 = useMemo(() => [...TESTIMONIALS_COL_2, ...TESTIMONIALS_COL_2], []);
-  const col3 = useMemo(() => [...TESTIMONIALS_COL_3, ...TESTIMONIALS_COL_3], []);
+  const col1 = useMemo(
+    () => [...TESTIMONIALS_COL_1, ...TESTIMONIALS_COL_1],
+    [],
+  );
+  const col2 = useMemo(
+    () => [...TESTIMONIALS_COL_2, ...TESTIMONIALS_COL_2],
+    [],
+  );
+  const col3 = useMemo(
+    () => [...TESTIMONIALS_COL_3, ...TESTIMONIALS_COL_3],
+    [],
+  );
 
   // Demo Interactive State
   const [demoTodos, setDemoTodos] = useState<DemoTodo[]>([
@@ -212,6 +231,22 @@ export const Landing: React.FC<LandingProps> = ({
 
   return (
     <div className="min-h-screen bg-[#f5f5f7] dark:bg-[#0c0c0e] text-[#1c1c1e] dark:text-neutral-100 font-sans transition-colors duration-500 relative overflow-hidden">
+      <Helmet>
+        <title>JustDoIt</title>
+        <meta
+          name="description"
+          content="Organize your tasks justdoit. Featuring local-first browser persistence, dark mode ambient glows"
+        />
+        <meta
+          property="og:title"
+          content="JustDoIt | Premium Minimalist Todo & Workspace"
+        />
+        <meta
+          property="og:description"
+          content="Organize your tasks with ultimate Swiss minimalist precision. Featuring local-first browser persistence, dark mode ambient glows, and secure JWT-powered cloud workspace syncing."
+        />
+        <meta property="og:type" content="website" />
+      </Helmet>
       {/* Decorative background grid and blurs */}
       <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none opacity-40 z-0" />
 
@@ -246,7 +281,7 @@ export const Landing: React.FC<LandingProps> = ({
           {user ? (
             <button
               onClick={onNavigateToHome}
-              className="px-4 py-2 text-sm font-medium bg-[#4f46e5] dark:bg-[#818cf8] text-white hover:bg-[#4338ca] dark:hover:bg-[#6366f1] rounded-xl shadow-sm transition cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 text-sm font-medium bg-[#4f46e5] dark:bg-[#818cf8] text-white dark:text-neutral-950 hover:bg-[#4338ca] dark:hover:bg-[#9fa8f9] rounded-xl shadow-sm transition cursor-pointer flex items-center gap-1.5"
             >
               Go to Dashboard
               <ArrowRight className="h-4 w-4" />
@@ -262,7 +297,7 @@ export const Landing: React.FC<LandingProps> = ({
 
               <button
                 onClick={onNavigateToSignup}
-                className="px-4 py-2 text-sm font-medium bg-[#4f46e5] dark:bg-[#818cf8] text-white hover:bg-[#4338ca] dark:hover:bg-[#6366f1] rounded-xl shadow-sm transition cursor-pointer"
+                className="px-4 py-2 text-sm font-medium bg-[#4f46e5] dark:bg-[#818cf8] text-white dark:text-neutral-950 hover:bg-[#4338ca] dark:hover:bg-[#9fa8f9] rounded-xl shadow-sm transition cursor-pointer"
               >
                 Get Started
               </button>
@@ -298,7 +333,7 @@ export const Landing: React.FC<LandingProps> = ({
             {user ? (
               <button
                 onClick={onNavigateToHome}
-                className="px-6 py-3.5 bg-[#4f46e5] hover:bg-[#4338ca] dark:bg-[#818cf8] dark:hover:bg-[#6366f1] text-white font-medium rounded-xl text-sm transition duration-300 flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/10 cursor-pointer group"
+                className="px-6 py-3.5 bg-[#4f46e5] hover:bg-[#4338ca] dark:bg-[#818cf8] dark:hover:bg-[#9fa8f9] text-white dark:text-neutral-950 font-medium rounded-xl text-sm transition duration-300 flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/10 cursor-pointer group"
               >
                 Go to Dashboard
                 <ArrowRight className="h-4.5 w-4.5 group-hover:translate-x-1 transition duration-200" />
@@ -307,7 +342,7 @@ export const Landing: React.FC<LandingProps> = ({
               <>
                 <button
                   onClick={onNavigateToSignup}
-                  className="px-6 py-3.5 bg-[#4f46e5] hover:bg-[#4338ca] dark:bg-[#818cf8] dark:hover:bg-[#6366f1] text-white font-medium rounded-xl text-sm transition duration-300 flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/10 cursor-pointer group"
+                  className="px-6 py-3.5 bg-[#4f46e5] hover:bg-[#4338ca] dark:bg-[#818cf8] dark:hover:bg-[#9fa8f9] text-white dark:text-neutral-950 font-medium rounded-xl text-sm transition duration-300 flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/10 cursor-pointer group"
                 >
                   Start Planning Now
                   <ArrowRight className="h-4.5 w-4.5 group-hover:translate-x-1 transition duration-200" />
@@ -392,7 +427,8 @@ export const Landing: React.FC<LandingProps> = ({
               />
               <button
                 type="submit"
-                className="p-2.5 bg-[#4f46e5] dark:bg-[#818cf8] text-white hover:bg-[#4338ca] dark:hover:bg-[#6366f1] rounded-xl transition cursor-pointer"
+                aria-label="Add sandbox task"
+                className="p-2.5 bg-[#4f46e5] dark:bg-[#818cf8] text-white dark:text-neutral-950 hover:bg-[#4338ca] dark:hover:bg-[#9fa8f9] rounded-xl transition cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -548,7 +584,7 @@ export const Landing: React.FC<LandingProps> = ({
       <section className="relative z-10 border-t border-neutral-200/50 dark:border-neutral-800/50 py-24 overflow-hidden">
         {/* Background Grid Pattern under Testimonials */}
         <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-25 z-0" />
-        
+
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-[#818cf8] text-[10px] font-mono font-bold tracking-wide uppercase border border-violet-200/30 dark:border-violet-850/30 mb-3">
@@ -558,7 +594,8 @@ export const Landing: React.FC<LandingProps> = ({
               Trusted by Builders and Creators
             </h2>
             <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-2 font-mono">
-              See how engineers and designers organize their schedules with JustDoIt.
+              See how engineers and designers organize their schedules with
+              JustDoIt.
             </p>
           </div>
 
@@ -573,7 +610,7 @@ export const Landing: React.FC<LandingProps> = ({
               <div className="flex flex-col h-full overflow-hidden">
                 <div className="flex flex-col gap-6 animate-scroll-up-slow">
                   {col1.map((item, idx) => (
-                    <div 
+                    <div
                       key={`${item.id}-${idx}`}
                       className="p-6 bg-white dark:bg-[#16161a] border border-neutral-200/60 dark:border-neutral-800/80 rounded-2xl text-left shadow-sm flex flex-col gap-4 group hover:border-[#4f46e5]/50 dark:hover:border-[#818cf8]/50 transition duration-300"
                     >
@@ -582,11 +619,18 @@ export const Landing: React.FC<LandingProps> = ({
                       </p>
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-950/50 text-[#4f46e5] dark:text-[#818cf8] flex items-center justify-center font-bold text-xs uppercase tracking-wide">
-                          {item.name.split(' ').map(n => n[0]).join('')}
+                          {item.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")}
                         </div>
                         <div>
-                          <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-100">{item.name}</h4>
-                          <p className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono mt-0.5">{item.role} @ {item.company}</p>
+                          <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-100">
+                            {item.name}
+                          </h4>
+                          <p className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono mt-0.5">
+                            {item.role} @ {item.company}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -598,7 +642,7 @@ export const Landing: React.FC<LandingProps> = ({
               <div className="flex flex-col h-full overflow-hidden">
                 <div className="flex flex-col gap-6 animate-scroll-up-medium">
                   {col2.map((item, idx) => (
-                    <div 
+                    <div
                       key={`${item.id}-${idx}`}
                       className="p-6 bg-white dark:bg-[#16161a] border border-neutral-200/60 dark:border-neutral-800/80 rounded-2xl text-left shadow-sm flex flex-col gap-4 group hover:border-[#4f46e5]/50 dark:hover:border-[#818cf8]/50 transition duration-300"
                     >
@@ -607,11 +651,18 @@ export const Landing: React.FC<LandingProps> = ({
                       </p>
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-violet-100 dark:bg-violet-950/50 text-violet-600 dark:text-[#818cf8] flex items-center justify-center font-bold text-xs uppercase tracking-wide">
-                          {item.name.split(' ').map(n => n[0]).join('')}
+                          {item.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")}
                         </div>
                         <div>
-                          <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-100">{item.name}</h4>
-                          <p className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono mt-0.5">{item.role} @ {item.company}</p>
+                          <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-100">
+                            {item.name}
+                          </h4>
+                          <p className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono mt-0.5">
+                            {item.role} @ {item.company}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -623,7 +674,7 @@ export const Landing: React.FC<LandingProps> = ({
               <div className="flex flex-col h-full overflow-hidden">
                 <div className="flex flex-col gap-6 animate-scroll-up-fast">
                   {col3.map((item, idx) => (
-                    <div 
+                    <div
                       key={`${item.id}-${idx}`}
                       className="p-6 bg-white dark:bg-[#16161a] border border-neutral-200/60 dark:border-neutral-800/80 rounded-2xl text-left shadow-sm flex flex-col gap-4 group hover:border-[#4f46e5]/50 dark:hover:border-[#818cf8]/50 transition duration-300"
                     >
@@ -632,11 +683,18 @@ export const Landing: React.FC<LandingProps> = ({
                       </p>
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs uppercase tracking-wide">
-                          {item.name.split(' ').map(n => n[0]).join('')}
+                          {item.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")}
                         </div>
                         <div>
-                          <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-100">{item.name}</h4>
-                          <p className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono mt-0.5">{item.role} @ {item.company}</p>
+                          <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-100">
+                            {item.name}
+                          </h4>
+                          <p className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono mt-0.5">
+                            {item.role} @ {item.company}
+                          </p>
                         </div>
                       </div>
                     </div>

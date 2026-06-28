@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Mail, Lock, UserPlus, ArrowLeft, Check, X } from 'lucide-react';
 import { apiRequest } from '../utils/api';
 
@@ -75,6 +76,10 @@ export const Signup: React.FC<SignupProps> = ({ onSignupSuccess, onNavigateToLog
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] dark:bg-[#0c0c0e] px-4">
+      <Helmet>
+        <title>Create Account | JustDoIt</title>
+        <meta name="description" content="Sign up for a JustDoIt account to sync tasks, tag managers, and priorities across all your platforms securely." />
+      </Helmet>
       <div className="w-full max-w-[420px] bg-white dark:bg-[#16161a] border border-[#e5e5e7] dark:border-[#27272a] rounded-2xl p-8 hover:border-neutral-400 dark:hover:border-neutral-700 transition duration-300">
         
         {/* Brand Header */}
@@ -185,7 +190,7 @@ export const Signup: React.FC<SignupProps> = ({ onSignupSuccess, onNavigateToLog
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full py-3 px-4 bg-[#4f46e5] hover:bg-[#4338ca] dark:bg-[#818cf8] dark:hover:bg-[#6366f1] text-white font-medium rounded-xl text-sm transition duration-200 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 px-4 bg-[#4f46e5] hover:bg-[#4338ca] dark:bg-[#818cf8] dark:hover:bg-[#9fa8f9] text-white dark:text-neutral-950 font-medium rounded-xl text-sm transition duration-200 flex items-center justify-center gap-2 cursor-pointer"
           >
             <UserPlus className="h-4 w-4" />
             Sign Up

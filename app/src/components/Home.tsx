@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import {
   Search,
   Plus,
@@ -859,6 +860,11 @@ export const Home: React.FC<HomeProps> = ({
 
   return (
     <div className="h-screen bg-[#f5f5f7] dark:bg-[#0c0c0e] text-[#1c1c1e] dark:text-neutral-100 flex flex-col transition duration-300 font-sans overflow-hidden">
+      <Helmet>
+        <title>Dashboard | JustDoIt</title>
+        <meta name="description" content="Manage your Swiss-designed tasks, select priorities, filter with custom tag pills, and keep your tasks synced with the workspace dashboard." />
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       {/* HEADER SECTION */}
       <header className="flex-shrink-0 bg-white/80 dark:bg-[#0c0c0e]/80 backdrop-blur-md border-b border-[#e5e5e7] dark:border-[#27272a] px-6 py-4 flex items-center justify-between h-[68px] z-40">
         <div className="flex items-center gap-6">
@@ -900,12 +906,12 @@ export const Home: React.FC<HomeProps> = ({
             onClick={() => setIsChatOpen(!isChatOpen)}
             className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 border transition cursor-pointer rounded-xl ${
               isChatOpen
-                ? "bg-[#4f46e5] text-white border-[#4f46e5] dark:bg-[#818cf8] dark:border-[#818cf8]"
+                ? "bg-[#4f46e5] text-white border-[#4f46e5] dark:bg-[#818cf8] dark:border-[#818cf8] dark:text-neutral-950"
                 : "border-[#e5e5e7] dark:border-[#27272a] bg-white dark:bg-[#16161a] text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-600"
             }`}
           >
             <Sparkles
-              className={`h-3.5 w-3.5 ${isChatOpen ? "text-white" : "text-neutral-400"}`}
+              className={`h-3.5 w-3.5 ${isChatOpen ? "text-white dark:text-neutral-950" : "text-neutral-400"}`}
             />
             <span>AI</span>
           </button>
@@ -959,7 +965,7 @@ export const Home: React.FC<HomeProps> = ({
 
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="py-2.5 px-4 bg-[#4f46e5] dark:bg-[#818cf8] text-white hover:bg-[#4338ca] dark:hover:bg-[#6366f1] rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer shadow-md hover:scale-[1.02] active:scale-[0.98]"
+                className="py-2.5 px-4 bg-[#4f46e5] dark:bg-[#818cf8] text-white dark:text-neutral-950 hover:bg-[#4338ca] dark:hover:bg-[#9fa8f9] rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer shadow-md hover:scale-[1.02] active:scale-[0.98]"
               >
                 <Plus className="h-4 w-4" />
                 New Task
@@ -1376,7 +1382,7 @@ export const Home: React.FC<HomeProps> = ({
                 <div
                   className={`rounded-2xl px-4 py-3 text-xs leading-relaxed ${
                     msg.sender === "user"
-                      ? "rounded-tr-none bg-[#4f46e5] text-white dark:bg-[#818cf8] shadow-md"
+                      ? "rounded-tr-none bg-[#4f46e5] text-white dark:bg-[#818cf8] dark:text-neutral-950 shadow-md"
                       : "rounded-tl-none bg-neutral-100 dark:bg-neutral-900 text-[#1c1c1e] dark:text-neutral-200 border border-neutral-200/50 dark:border-neutral-800"
                   }`}
                 >
@@ -1384,7 +1390,7 @@ export const Home: React.FC<HomeProps> = ({
                   <div
                     className={`text-[9px] font-mono mt-1.5 opacity-60 ${
                       msg.sender === "user"
-                        ? "text-right text-white/80"
+                        ? "text-right text-white/80 dark:text-neutral-950/80"
                         : "text-left"
                     }`}
                   >
@@ -1485,7 +1491,7 @@ export const Home: React.FC<HomeProps> = ({
                   disabled={!chatInput.trim()}
                   className={`w-7 h-7 rounded-lg flex items-center justify-center transition ${
                     chatInput.trim()
-                      ? "bg-[#4f46e5] dark:bg-[#818cf8] hover:bg-[#4338ca] text-white cursor-pointer"
+                      ? "bg-[#4f46e5] dark:bg-[#818cf8] hover:bg-[#4338ca] dark:hover:bg-[#9fa8f9] text-white dark:text-neutral-950 cursor-pointer"
                       : "bg-neutral-100 dark:bg-neutral-800 text-[#a3a3a3] cursor-not-allowed"
                   }`}
                 >
@@ -1735,7 +1741,8 @@ export const Home: React.FC<HomeProps> = ({
                   />
                   <button
                     type="submit"
-                    className="w-9 h-9 flex-shrink-0 bg-[#4f46e5] dark:bg-[#818cf8] hover:bg-[#4338ca] dark:hover:bg-[#6366f1] text-white rounded-full flex items-center justify-center transition cursor-pointer shadow-md hover:scale-105 active:scale-95"
+                    aria-label="Add tag"
+                    className="w-9 h-9 flex-shrink-0 bg-[#4f46e5] dark:bg-[#818cf8] hover:bg-[#4338ca] dark:hover:bg-[#9fa8f9] text-white dark:text-neutral-950 rounded-full flex items-center justify-center transition cursor-pointer shadow-md hover:scale-105 active:scale-95"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
