@@ -24,6 +24,8 @@ func corsMiddleware(next http.Handler) http.Handler {
 func UseRoute() *chi.Mux {
 	r := chi.NewRouter()
 
+	assetsFs := http.FileServer(http.Dir("./app/dist/"))
+	
 	r.Use(corsMiddleware)
 	r.Use(chiMiddleware.Logger)
 	r.Use(chiMiddleware.Recoverer)
@@ -33,5 +35,10 @@ func UseRoute() *chi.Mux {
 		r.Mount("/v1", v1.UseRoute())
 	})
 
+	r.Handle("/assets/*", assetsFs)
+	r.HandleFunc("/*", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./app/dist/index.html")
+	})
+	
 	return r
 }
